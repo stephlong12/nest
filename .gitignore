@@ -1,0 +1,26 @@
+# Build outputs
+Debug/
+Release/
+build/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+
+# STM32CubeIDE & Eclipse workspace files
+.metadata/
+.settings/
+.recommenders/
+*.launch
+
+# STM32CubeMX backups
+*.ioc.bak
+
+# OS-specific files
+.DS_Store
+Thumbs.db

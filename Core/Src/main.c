@@ -22,7 +22,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "alarm.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -89,7 +89,7 @@ int main(void)
   MX_GPIO_Init();
   MX_X_CUBE_NFC6_Init();
   /* USER CODE BEGIN 2 */
-
+  alarm_init();
   /* USER CODE END 2 */
 
   /* Initialize leds */
@@ -103,6 +103,7 @@ int main(void)
 
   MX_X_CUBE_NFC6_Process();
     /* USER CODE BEGIN 3 */
+    alarm_poll();
   }
   /* USER CODE END 3 */
 }

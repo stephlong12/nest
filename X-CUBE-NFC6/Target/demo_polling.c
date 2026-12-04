@@ -42,6 +42,7 @@
 #include "utils.h"
 #include "rfal_nfc.h"
 #include "rfal_t2t.h"
+#include "alarm.h"
 
 #if RFAL_SUPPORT_CE && RFAL_FEATURE_LISTEN_MODE
 #include "demo_ce.h"
@@ -377,6 +378,8 @@ void demoCycle( void )
 
             if( rfalNfcIsDevActivated( rfalNfcGetState() ) )
             {
+                /* Tag is about to be logged. Stop the chirp and put the clock back to the start. */
+                alarm_on_tag();
                 rfalNfcGetActiveDevice( &nfcDevice );
 
                 switch( nfcDevice->type )
@@ -504,6 +507,8 @@ void demoCycle( void )
 #endif /* DEMO_NO_DELAY_IN_DEMOCYCLE */
 
                 state = DEMO_ST_START_DISCOVERY;
+                /* The exchange above can take longer than one tick. Don't let that second expire. */
+                alarm_on_tag();
             }
             break;
 

@@ -43,6 +43,7 @@
 #include "rfal_nfc.h"
 #include "rfal_t2t.h"
 #include "alarm.h"
+#include "clock.h"
 
 #if RFAL_SUPPORT_CE && RFAL_FEATURE_LISTEN_MODE
 #include "demo_ce.h"
@@ -334,6 +335,30 @@ bool demoIni( void )
  *  It must be called periodically
  *****************************************************************************
  */
+/* Bytes as the reader returns them, then the same bytes flipped. Copy whichever matches the number on the tag. */
+static void log_nfc_id(const rfalNfcDevice *dev)
+{
+    uint8_t rev[10];
+    uint8_t n;
+    uint8_t i;
+
+    if ((dev->nfcid == NULL) || (dev->nfcidLen == 0U)) {
+        platformLog("NFC ID: none\r\n");
+        return;
+    }
+
+    n = dev->nfcidLen;
+    if (n > (uint8_t)sizeof(rev)) {
+        n = (uint8_t)sizeof(rev);
+    }
+    for (i = 0U; i < n; i++) {
+        rev[i] = dev->nfcid[(uint8_t)(n - 1U - i)];
+    }
+
+    platformLog("NFC ID: %s\r\n", hex2Str(dev->nfcid, n));
+    platformLog("NFC ID reversed: %s\r\n", hex2Str(rev, n));
+}
+
 void demoCycle( void )
 {
     static rfalNfcDevice *nfcDevice;
@@ -381,6 +406,10 @@ void demoCycle( void )
                 /* Tag is about to be logged. Stop the chirp and put the clock back to the start. */
                 alarm_on_tag();
                 rfalNfcGetActiveDevice( &nfcDevice );
+                log_nfc_id(nfcDevice);
+                if (nfcDevice->nfcid != NULL) {
+                    clock_on_tag(nfcDevice->nfcid, nfcDevice->nfcidLen);
+                }
 
                 switch( nfcDevice->type )
                 {

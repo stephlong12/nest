@@ -1,6 +1,5 @@
 #include "alarm.h"
 #include "buzzer.h"
-#include "circus.h"
 #include "globals.h"
 #include "logger.h"
 
@@ -33,17 +32,11 @@ void alarm_init(void)
   seconds_left = g_countdown_start_s;
   tick_mark_ms = HAL_GetTick();
   say_seconds(seconds_left);
-
-  if (seconds_left == 0U) {
-    state = ALARM_RINGING;
-    buzzer_play(circus_theme, circus_theme_len, 1);
-  }
 }
 
 void alarm_on_tag(void)
 {
   if ((state == ALARM_RINGING) || (seconds_left != g_countdown_start_s)) {
-    buzzer_silence();
     state = ALARM_COUNTING;
     seconds_left = g_countdown_start_s;
     tick_mark_ms = HAL_GetTick();
@@ -52,7 +45,6 @@ void alarm_on_tag(void)
   }
 
   /* Still at the start. Keep the second from expiring while the tag is here. */
-  buzzer_silence();
   tick_mark_ms = HAL_GetTick();
 }
 
@@ -86,9 +78,4 @@ void alarm_poll(void)
   }
 
   say_seconds(seconds_left);
-
-  if (seconds_left == 0U) {
-    state = ALARM_RINGING;
-    buzzer_play(circus_theme, circus_theme_len, 1);
-  }
 }
